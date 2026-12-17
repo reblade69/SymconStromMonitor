@@ -1,4 +1,4 @@
-# Strom Monitor (Power Monitor)
+# SymconStromMonitor (Power Monitor)
 
 [Deutsch](README.md) | **English**
 
@@ -49,7 +49,7 @@ The table is available as a **tile** for the tile visualization. It only updates
 2. Click **Add** and enter the following URL:
 
    ```
-   https://github.com/reblade69/StromMonitor.git
+   https://github.com/reblade69/SymconStromMonitor.git
    ```
 
 3. Confirm. The module is loaded.
@@ -62,7 +62,7 @@ Copy the repository to `/var/lib/symcon/modules/` so that `library.json` is dire
 
 ```bash
 sudo mkdir -p /var/lib/symcon/modules
-sudo git clone https://github.com/reblade69/StromMonitor.git /var/lib/symcon/modules/StromMonitor
+sudo git clone https://github.com/reblade69/SymconStromMonitor.git /var/lib/symcon/modules/SymconStromMonitor
 sudo systemctl restart symcon
 ```
 
@@ -186,7 +186,7 @@ foreach (IPS_GetVariableList() as $id) {
 
 **Reporting problems**
 
-Please open an [issue on GitHub](https://github.com/reblade69/StromMonitor/issues), ideally with the output of the diagnostic script for the affected device. It only contains names, IDs and profiles, no credentials.
+Please open an [issue on GitHub](https://github.com/reblade69/SymconStromMonitor/issues), ideally with the output of the diagnostic script for the affected device. It only contains names, IDs and profiles, no credentials.
 
 ## Changelog
 
