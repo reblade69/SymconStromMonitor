@@ -117,15 +117,14 @@ class VerbraucherMonitor extends IPSModule
 .spm h4{margin:8px 0 4px 0}
 </style>
 <div class="spm">
-<h4>Aktuelle Leistung</h4>
+<h4>Aktuelle Leistung<span id="spm-meter"></span></h4>
 <table>
 <colgroup><col><col style="width:8.5em"><col style="width:6.5em"></colgroup>
 <thead><tr><th>Gerät</th><th class="r">Leistung</th><th class="r">Aktualisiert</th></tr></thead>
 <tbody id="spm-power"></tbody>
 <tbody><tr id="spm-power-empty" class="sub" style="display:none"><td colspan="3">Keine Leistungsvariablen gefunden.</td></tr></tbody>
 <tfoot><tr class="sum"><td id="spm-sum-label"></td><td class="r" id="spm-sum-power"></td><td></td></tr>
-<tr class="sum spm-meter"><td>Smart Meter</td><td class="r" id="spm-meter"></td><td></td></tr>
-<tr class="sum spm-meter"><td>Rest unbekannt</td><td class="r" id="spm-rest"></td><td></td></tr></tfoot>
+<tr class="sum" id="spm-rest-row"><td>Rest unbekannt</td><td class="r" id="spm-rest"></td><td></td></tr></tfoot>
 </table>
 <div id="spm-energy-wrap">
 <h4>Zählerstände</h4>
@@ -176,11 +175,9 @@ function handleMessage(data) {
     spmPatch('spm-power', 'power', d.power, true);
     spmText(document.getElementById('spm-sum-label'), d.sumLabel);
     spmText(document.getElementById('spm-sum-power'), d.sumPower);
-    document.querySelectorAll('.spm-meter').forEach(function (tr) { tr.style.display = d.meter ? '' : 'none'; });
-    if (d.meter) {
-        spmText(document.getElementById('spm-meter'), d.meter);
-        spmText(document.getElementById('spm-rest'), d.rest);
-    }
+    spmText(document.getElementById('spm-meter'), d.meter ? ': ' + d.meter + ' (Smart Meter)' : '');
+    document.getElementById('spm-rest-row').style.display = d.meter ? '' : 'none';
+    spmText(document.getElementById('spm-rest'), d.rest);
     var wrap = document.getElementById('spm-energy-wrap');
     wrap.style.display = d.showEnergy ? '' : 'none';
     if (d.showEnergy) {
@@ -317,7 +314,7 @@ HTML;
             'meter'      => $meter === null ? '' : $this->FormatPower($meter),
             'rest'       => $meter === null ? '' : $this->FormatPower($meter - $totalPower),
             'sumEnergy'  => number_format($totalEnergy, 2, ',', '.') . ' kWh',
-            'stand'      => 'Stand: ' . date('d.m.Y H:i') . ' · Kachel v1.5',
+            'stand'      => 'Stand: ' . date('d.m.Y H:i') . ' · Kachel v1.6',
         ]);
     }
 
@@ -549,7 +546,7 @@ HTML;
         </style><div class="spm">';
 
         // --- Leistung ---
-        $html .= '<h4>Aktuelle Leistung</h4><table><tr><th>Gerät</th><th class="r">Leistung</th><th class="r">Aktualisiert</th></tr>';
+        $html .= '<h4>Aktuelle Leistung' . ($meter !== null ? ': ' . $this->FormatPower($meter) . ' (Smart Meter)' : '') . '</h4><table><tr><th>Gerät</th><th class="r">Leistung</th><th class="r">Aktualisiert</th></tr>';
         $rows = 0;
         foreach ($power as $p) {
             $isOff = $p['value'] < $minPower;
@@ -573,8 +570,7 @@ HTML;
         $html .= '<tr class="sum"><td>Gesamt (' . $active . ' aktiv)</td><td class="r">'
             . $this->FormatPower($totalPower) . '</td><td></td></tr>';
         if ($meter !== null) {
-            $html .= '<tr class="sum"><td>Smart Meter</td><td class="r">' . $this->FormatPower($meter) . '</td><td></td></tr>'
-                . '<tr class="sum"><td>Rest unbekannt</td><td class="r">' . $this->FormatPower($meter - $totalPower) . '</td><td></td></tr>';
+            $html .= '<tr class="sum"><td>Rest unbekannt</td><td class="r">' . $this->FormatPower($meter - $totalPower) . '</td><td></td></tr>';
         }
         $html .= '</table>';
 

@@ -86,7 +86,7 @@ After the first save, the first detection runs automatically. After that, the ti
 | Additional profiles for power | Comma-separated profile names that count as power in W, even if their unit is not recognized. Default: `~Power,~Watt.3680,~Watt.14490` |
 | Additional profiles for meters | Comma-separated profile names that count as meters in kWh. Default: `~Electricity` |
 | Only variables directly below device instances | Ignores variables located in categories or scripts and only considers real actuators. |
-| Smart meter | Optional: power variable of the house meter. If set, the overview additionally shows the smart meter and "Rest unbekannt" (unknown remainder = smart meter minus the sum of consumers) below the total. The smart meter itself is not counted as a consumer. Leave empty to not include it. |
+| Smart meter | Optional: power variable of the house meter. If set, the overview shows the smart meter value next to the heading "Aktuelle Leistung" and a "Rest unbekannt" row (unknown remainder = smart meter minus the sum of consumers) below the total. The smart meter itself is not counted as a consumer. Leave empty to not include it. |
 | Exclusion list | Variables or whole instances that should not be considered. |
 
 ### Display
@@ -194,6 +194,7 @@ Please open an [issue on GitHub](https://github.com/reblade69/SymconVerbraucherM
 
 | Version | Change |
 | --- | --- |
+| 1.6 | Smart meter value next to the heading "Aktuelle Leistung", only "Rest unbekannt" at the bottom |
 | 1.5 | Optional smart meter: shows house consumption and the unassigned remainder, new variable "Rest unbekannt" |
 | 1.4 | Calmer tile: consumption sorting holds for 30 s, fixed column widths, no bold switching, tile version in the footer |
 | 1.3 | Tile now updates single cells instead of the whole table |
