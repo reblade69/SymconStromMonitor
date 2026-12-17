@@ -1,8 +1,8 @@
 {
     "id": "{C4E2A9D1-6B3F-4E07-8A15-9F0D7C2B64E8}",
     "author": "Reblade",
-    "name": "SymconStromMonitor",
-    "url": "https://github.com/reblade69/SymconStromMonitor",
+    "name": "SymconVerbraucherMonitor",
+    "url": "https://github.com/reblade69/SymconVerbraucherMonitor",
     "version": "1.4",
     "build": 5,
     "date": 0,

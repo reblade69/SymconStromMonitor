@@ -1,4 +1,4 @@
-# SymconStromMonitor (Power Monitor)
+# SymconVerbraucherMonitor (Consumer Monitor)
 
 [Deutsch](README.md) | **English**
 
@@ -49,29 +49,29 @@ The table is available as a **tile** for the tile visualization. It only updates
 2. Click **Add** and enter the following URL:
 
    ```
-   https://github.com/reblade69/SymconStromMonitor.git
+   https://github.com/reblade69/SymconVerbraucherMonitor.git
    ```
 
 3. Confirm. The module is loaded.
 
-For later updates, use the **Update** button next to the "Strom Monitor" entry in Module Control. Afterwards open the instance once and click **Apply**, and reload the tile visualization in your browser.
+For later updates, use the **Update** button next to the "Verbraucher Monitor" entry in Module Control. Afterwards open the instance once and click **Apply**, and reload the tile visualization in your browser.
 
 ### Manually on the SymBox / server
 
-Copy the repository to `/var/lib/symcon/modules/` so that `library.json` is directly inside the `StromMonitor` folder, then restart Symcon:
+Copy the repository to `/var/lib/symcon/modules/` so that `library.json` is directly inside the `SymconVerbraucherMonitor` folder, then restart Symcon:
 
 ```bash
 sudo mkdir -p /var/lib/symcon/modules
-sudo git clone https://github.com/reblade69/SymconStromMonitor.git /var/lib/symcon/modules/SymconStromMonitor
+sudo git clone https://github.com/reblade69/SymconVerbraucherMonitor.git /var/lib/symcon/modules/SymconVerbraucherMonitor
 sudo systemctl restart symcon
 ```
 
 ## Setup
 
 1. In the object tree, choose **Add object → Instance**.
-2. Search for **Strom Monitor** and create the instance.
+2. Search for **Verbraucher Monitor** and create the instance.
 3. Check the configuration (see below) and confirm.
-4. In the tile visualization, switch to edit mode, add a tile and select the **instance "Strom Monitor"** as the object, not one of its variables.
+4. In the tile visualization, switch to edit mode, add a tile and select the **instance "Verbraucher Monitor"** as the object, not one of its variables.
 
 After the first save, the first detection runs automatically. After that, the timer refreshes the overview.
 
@@ -186,7 +186,7 @@ foreach (IPS_GetVariableList() as $id) {
 
 **Reporting problems**
 
-Please open an [issue on GitHub](https://github.com/reblade69/SymconStromMonitor/issues), ideally with the output of the diagnostic script for the affected device. It only contains names, IDs and profiles, no credentials.
+Please open an [issue on GitHub](https://github.com/reblade69/SymconVerbraucherMonitor/issues), ideally with the output of the diagnostic script for the affected device. It only contains names, IDs and profiles, no credentials.
 
 ## Changelog
 

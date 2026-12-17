@@ -1,4 +1,4 @@
-# SymconStromMonitor
+# SymconVerbraucherMonitor
 
 **Deutsch** | [English](README.en.md)
 
@@ -49,29 +49,29 @@ Die Tabelle gibt es als **Kachel** für die Kachel-Visualisierung. Sie aktualisi
 2. Auf **Hinzufügen** klicken und die folgende URL eintragen:
 
    ```
-   https://github.com/reblade69/SymconStromMonitor.git
+   https://github.com/reblade69/SymconVerbraucherMonitor.git
    ```
 
 3. Bestätigen. Das Modul wird geladen.
 
-Updates gibt es später in Module Control über den Button **Aktualisieren** beim Eintrag „Strom Monitor“. Danach die Instanz einmal öffnen und auf **Übernehmen** klicken sowie die Kachel-Visualisierung im Browser neu laden.
+Updates gibt es später in Module Control über den Button **Aktualisieren** beim Eintrag „Verbraucher Monitor“. Danach die Instanz einmal öffnen und auf **Übernehmen** klicken sowie die Kachel-Visualisierung im Browser neu laden.
 
 ### Manuell auf der SymBox / dem Server
 
-Den Repo-Ordner nach `/var/lib/symcon/modules/` kopieren, sodass `library.json` direkt im Unterordner `StromMonitor` liegt, und Symcon neu starten:
+Den Repo-Ordner nach `/var/lib/symcon/modules/` kopieren, sodass `library.json` direkt im Unterordner `SymconVerbraucherMonitor` liegt, und Symcon neu starten:
 
 ```bash
 sudo mkdir -p /var/lib/symcon/modules
-sudo git clone https://github.com/reblade69/SymconStromMonitor.git /var/lib/symcon/modules/SymconStromMonitor
+sudo git clone https://github.com/reblade69/SymconVerbraucherMonitor.git /var/lib/symcon/modules/SymconVerbraucherMonitor
 sudo systemctl restart symcon
 ```
 
 ## Einrichtung
 
 1. Im Objektbaum **Objekt hinzufügen → Instanz** wählen.
-2. Nach **Strom Monitor** suchen und die Instanz anlegen.
+2. Nach **Verbraucher Monitor** suchen und die Instanz anlegen.
 3. Die Konfiguration prüfen (siehe unten) und bestätigen.
-4. In der Kachel-Visualisierung im Bearbeitungsmodus eine Kachel hinzufügen und als Objekt die **Instanz „Strom Monitor“** auswählen, nicht eine ihrer Variablen.
+4. In der Kachel-Visualisierung im Bearbeitungsmodus eine Kachel hinzufügen und als Objekt die **Instanz „Verbraucher Monitor“** auswählen, nicht eine ihrer Variablen.
 
 Nach dem ersten Speichern läuft die erste Erkennung automatisch. Danach aktualisiert der Timer die Übersicht.
 
@@ -184,7 +184,7 @@ foreach (IPS_GetVariableList() as $id) {
 
 **Fehler melden**
 
-Bitte als [Issue auf GitHub](https://github.com/reblade69/SymconStromMonitor/issues) melden, am besten mit der Ausgabe des Diagnose-Skripts für das betroffene Gerät. Dort stehen nur Namen, IDs und Profile, keine Zugangsdaten.
+Bitte als [Issue auf GitHub](https://github.com/reblade69/SymconVerbraucherMonitor/issues) melden, am besten mit der Ausgabe des Diagnose-Skripts für das betroffene Gerät. Dort stehen nur Namen, IDs und Profile, keine Zugangsdaten.
 
 ## Änderungshistorie
 
