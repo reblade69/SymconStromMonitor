@@ -7,6 +7,10 @@ class VerbraucherMonitor extends IPSModule
     private const VT_INTEGER = 1;
     private const VT_FLOAT   = 2;
 
+    // Umrechnung auf W (Leistung) bzw. kWh (Zähler); mW/mWh kommen z. B. von Matter-Geräten
+    private const POWER_FACTORS  = ['mw' => 0.001, 'w' => 1.0, 'kw' => 1000.0];
+    private const ENERGY_FACTORS = ['mwh' => 0.000001, 'wh' => 0.001, 'kwh' => 1.0];
+
     public function Create()
     {
         parent::Create();
@@ -22,6 +26,7 @@ class VerbraucherMonitor extends IPSModule
         $this->RegisterPropertyBoolean('HideStandby', false);
         $this->RegisterPropertyBoolean('ShowEnergy', true);
         $this->RegisterPropertyBoolean('ShowPath', true);
+        $this->RegisterPropertyInteger('SmartMeterID', 0);
 
         // Zwischenspeicher der erkannten Variablen (volle Suche nur alle paar Minuten)
         $this->RegisterAttributeString('Cache', '[]');
@@ -44,6 +49,7 @@ class VerbraucherMonitor extends IPSModule
 
         $this->RegisterVariableString('Overview', 'Stromverbrauch Übersicht', '~HTMLBox', 10);
         $this->RegisterVariableFloat('TotalPower', 'Gesamtleistung', '~Watt.14490', 20);
+        $this->MaintainVariable('UnknownPower', 'Rest unbekannt', VARIABLETYPE_FLOAT, '~Watt.14490', 25, $this->ReadPropertyInteger('SmartMeterID') > 0);
         $this->RegisterVariableFloat('TotalEnergy', 'Summe Zählerstände', '~Electricity', 30);
         $this->RegisterVariableInteger('ActiveCount', 'Aktive Verbraucher', '', 40);
 
@@ -117,7 +123,9 @@ class VerbraucherMonitor extends IPSModule
 <thead><tr><th>Gerät</th><th class="r">Leistung</th><th class="r">Aktualisiert</th></tr></thead>
 <tbody id="spm-power"></tbody>
 <tbody><tr id="spm-power-empty" class="sub" style="display:none"><td colspan="3">Keine Leistungsvariablen gefunden.</td></tr></tbody>
-<tfoot><tr class="sum"><td id="spm-sum-label"></td><td class="r" id="spm-sum-power"></td><td></td></tr></tfoot>
+<tfoot><tr class="sum"><td id="spm-sum-label"></td><td class="r" id="spm-sum-power"></td><td></td></tr>
+<tr class="sum spm-meter"><td>Smart Meter</td><td class="r" id="spm-meter"></td><td></td></tr>
+<tr class="sum spm-meter"><td>Rest unbekannt</td><td class="r" id="spm-rest"></td><td></td></tr></tfoot>
 </table>
 <div id="spm-energy-wrap">
 <h4>Zählerstände</h4>
@@ -168,6 +176,11 @@ function handleMessage(data) {
     spmPatch('spm-power', 'power', d.power, true);
     spmText(document.getElementById('spm-sum-label'), d.sumLabel);
     spmText(document.getElementById('spm-sum-power'), d.sumPower);
+    document.querySelectorAll('.spm-meter').forEach(function (tr) { tr.style.display = d.meter ? '' : 'none'; });
+    if (d.meter) {
+        spmText(document.getElementById('spm-meter'), d.meter);
+        spmText(document.getElementById('spm-rest'), d.rest);
+    }
     var wrap = document.getElementById('spm-energy-wrap');
     wrap.style.display = d.showEnergy ? '' : 'none';
     if (d.showEnergy) {
@@ -253,7 +266,7 @@ HTML;
     }
 
     /** Daten für die Kachel: reine Texte pro Zeile, die Kachel aktualisiert damit nur einzelne Zellen. */
-    private function BuildTileData(array $power, array $energy, float $totalPower, float $totalEnergy, int $active): string
+    private function BuildTileData(array $power, array $energy, float $totalPower, float $totalEnergy, int $active, ?float $meter): string
     {
         $minPower  = $this->ReadPropertyFloat('MinPower');
         $highPower = $this->ReadPropertyFloat('HighPower');
@@ -301,8 +314,10 @@ HTML;
             'showEnergy' => $this->ReadPropertyBoolean('ShowEnergy'),
             'sumLabel'   => 'Gesamt (' . $active . ' aktiv)',
             'sumPower'   => $this->FormatPower($totalPower),
+            'meter'      => $meter === null ? '' : $this->FormatPower($meter),
+            'rest'       => $meter === null ? '' : $this->FormatPower($meter - $totalPower),
             'sumEnergy'  => number_format($totalEnergy, 2, ',', '.') . ' kWh',
-            'stand'      => 'Stand: ' . date('d.m.Y H:i') . ' · Kachel v1.4',
+            'stand'      => 'Stand: ' . date('d.m.Y H:i') . ' · Kachel v1.5',
         ]);
     }
 
@@ -333,14 +348,20 @@ HTML;
         $this->SetValue('TotalEnergy', round((float) $totalEnergy, 3));
         $this->SetValue('ActiveCount', $active);
 
+        // Smart Meter: tatsächlicher Hausverbrauch, Rest = was keinem erkannten Verbraucher zugeordnet ist
+        $meter = $this->ReadMeter();
+        if ($meter !== null) {
+            $this->SetValue('UnknownPower', round($meter - $totalPower, 1));
+        }
+
         // HTML nur schreiben, wenn sich wirklich etwas geändert hat (verhindert unnötiges Neuladen/Flackern)
-        $html = $this->RenderHTML($power, $energy, $totalPower, (float) $totalEnergy, $active);
+        $html = $this->RenderHTML($power, $energy, $totalPower, (float) $totalEnergy, $active, $meter);
         if ($this->GetValue('Overview') !== $html) {
             $this->SetValue('Overview', $html);
         }
 
         // Kachel: nur Werte schicken, die Seite bleibt unangetastet
-        $this->UpdateTile($this->BuildTileData($power, $energy, $totalPower, (float) $totalEnergy, $active));
+        $this->UpdateTile($this->BuildTileData($power, $energy, $totalPower, (float) $totalEnergy, $active, $meter));
     }
 
     // ------------------------------------------------------------------
@@ -363,6 +384,7 @@ HTML;
 
         $suffixCache = [];
         $items       = [];
+        $meterID     = $this->ReadPropertyInteger('SmartMeterID');
 
         foreach (IPS_GetVariableList() as $id) {
             $var = IPS_GetVariable($id);
@@ -371,7 +393,7 @@ HTML;
             }
 
             $parent = IPS_GetParent($id);
-            if ($parent === $this->InstanceID || isset($exclude[$id]) || isset($exclude[$parent])) {
+            if ($id === $meterID || $parent === $this->InstanceID || isset($exclude[$id]) || isset($exclude[$parent])) {
                 continue;
             }
             if ($onlyInstances && !IPS_InstanceExists($parent)) {
@@ -384,16 +406,12 @@ HTML;
             $kind   = null;
             $factor = 1.0;
 
-            // Umrechnung auf W (Leistung) bzw. kWh (Zähler); mW/mWh kommen z. B. von Matter-Geräten
-            $powerFactors  = ['mw' => 0.001, 'w' => 1.0, 'kw' => 1000.0];
-            $energyFactors = ['mwh' => 0.000001, 'wh' => 0.001, 'kwh' => 1.0];
-
-            if (isset($powerFactors[$unit])) {
+            if (isset(self::POWER_FACTORS[$unit])) {
                 $kind   = 'power';
-                $factor = $powerFactors[$unit];
-            } elseif (isset($energyFactors[$unit])) {
+                $factor = self::POWER_FACTORS[$unit];
+            } elseif (isset(self::ENERGY_FACTORS[$unit])) {
                 $kind   = 'energy';
-                $factor = $energyFactors[$unit];
+                $factor = self::ENERGY_FACTORS[$unit];
             } elseif ($profile !== '' && in_array($profile, $powerProfiles, true)) {
                 $kind = 'power';
             } elseif ($profile !== '' && in_array($profile, $energyProfiles, true)) {
@@ -420,6 +438,20 @@ HTML;
         }
 
         return $items;
+    }
+
+    /** Aktuelle Leistung des Smart Meters in W, null wenn keiner gewählt ist. */
+    private function ReadMeter(): ?float
+    {
+        $id = $this->ReadPropertyInteger('SmartMeterID');
+        if ($id <= 0 || !IPS_VariableExists($id)) {
+            return null;
+        }
+        $var     = IPS_GetVariable($id);
+        $profile = $var['VariableCustomProfile'] !== '' ? $var['VariableCustomProfile'] : $var['VariableProfile'];
+        $cache   = [];
+        $unit    = $this->DetectUnit($var, $profile, $cache);
+        return (float) GetValue($id) * (self::POWER_FACTORS[$unit] ?? 1.0);
     }
 
     /**
@@ -493,7 +525,7 @@ HTML;
         return number_format($w, 1, ',', '.') . ' W';
     }
 
-    private function RenderHTML(array $power, array $energy, float $totalPower, float $totalEnergy, int $active): string
+    private function RenderHTML(array $power, array $energy, float $totalPower, float $totalEnergy, int $active, ?float $meter): string
     {
         $minPower   = $this->ReadPropertyFloat('MinPower');
         $highPower  = $this->ReadPropertyFloat('HighPower');
@@ -539,7 +571,12 @@ HTML;
             $html .= '<tr><td colspan="3" class="sub">Keine Leistungsvariablen gefunden.</td></tr>';
         }
         $html .= '<tr class="sum"><td>Gesamt (' . $active . ' aktiv)</td><td class="r">'
-            . $this->FormatPower($totalPower) . '</td><td></td></tr></table>';
+            . $this->FormatPower($totalPower) . '</td><td></td></tr>';
+        if ($meter !== null) {
+            $html .= '<tr class="sum"><td>Smart Meter</td><td class="r">' . $this->FormatPower($meter) . '</td><td></td></tr>'
+                . '<tr class="sum"><td>Rest unbekannt</td><td class="r">' . $this->FormatPower($meter - $totalPower) . '</td><td></td></tr>';
+        }
+        $html .= '</table>';
 
         // --- Zähler ---
         if ($showEnergy) {

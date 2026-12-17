@@ -25,6 +25,11 @@
                     "caption": "Nur Variablen direkt unter Geräte-Instanzen (Aktoren) berücksichtigen"
                 },
                 {
+                    "type": "SelectVariable",
+                    "name": "SmartMeterID",
+                    "caption": "Smart Meter (Leistung des ganzen Hauses, leer = nicht einbeziehen)"
+                },
+                {
                     "type": "List",
                     "name": "ExcludeList",
                     "caption": "Ausschlüsse (Variable oder ganze Instanz)",
