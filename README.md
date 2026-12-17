@@ -86,7 +86,7 @@ Nach dem ersten Speichern läuft die erste Erkennung automatisch. Danach aktuali
 | Zusätzliche Profile für Leistung | Komma-getrennte Profilnamen, die als Leistung in W gelten, auch wenn ihre Einheit nicht erkannt wird. Standard: `~Power,~Watt.3680,~Watt.14490` |
 | Zusätzliche Profile für Zähler | Komma-getrennte Profilnamen, die als Zähler in kWh gelten. Standard: `~Electricity` |
 | Nur Variablen direkt unter Geräte-Instanzen | Ignoriert Variablen, die in Kategorien oder Skripten liegen, und berücksichtigt nur echte Aktoren. |
-| Smart Meter | Optional: Leistungsvariable des Hauszählers. Ist sie gewählt, zeigt die Übersicht unter der Summe zusätzlich den Smart Meter und „Rest unbekannt“ (Smart Meter minus Summe der Verbraucher). Der Smart Meter selbst wird nicht als Verbraucher mitgezählt. Leer lassen, um ihn nicht einzubeziehen. |
+| Smart Meter | Optional: Leistungsvariable des Hauszählers. Ist sie gewählt, zeigt die Übersicht den Wert des Smart Meters neben der Überschrift „Aktuelle Leistung“ und unter der Summe die Zeile „Rest unbekannt“ (Smart Meter minus Summe der Verbraucher). Der Smart Meter selbst wird nicht als Verbraucher mitgezählt. Leer lassen, um ihn nicht einzubeziehen. |
 | Ausschlussliste | Variablen oder ganze Instanzen, die nicht berücksichtigt werden sollen. |
 
 ### Darstellung
@@ -192,6 +192,7 @@ Bitte als [Issue auf GitHub](https://github.com/reblade69/SymconVerbraucherMonit
 
 | Version | Änderung |
 | --- | --- |
+| 1.6 | Smart-Meter-Wert steht neben der Überschrift „Aktuelle Leistung“, unten nur noch „Rest unbekannt“ |
 | 1.5 | Optionaler Smart Meter: zeigt den Hausverbrauch und den nicht zugeordneten Rest, neue Variable „Rest unbekannt“ |
 | 1.4 | Ruhigere Kachel: Sortierung nach Verbrauch bleibt 30 s stehen, feste Spaltenbreiten, keine Fettschrift-Wechsel, Kachel-Version in der Fußzeile |
 | 1.3 | Kachel aktualisiert nur noch einzelne Zellen statt der ganzen Tabelle |
