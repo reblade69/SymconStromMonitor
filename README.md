@@ -1,4 +1,4 @@
-# Strom Monitor
+# SymconStromMonitor
 
 **Deutsch** | [English](README.en.md)
 
@@ -49,7 +49,7 @@ Die Tabelle gibt es als **Kachel** für die Kachel-Visualisierung. Sie aktualisi
 2. Auf **Hinzufügen** klicken und die folgende URL eintragen:
 
    ```
-   https://github.com/reblade69/StromMonitor.git
+   https://github.com/reblade69/SymconStromMonitor.git
    ```
 
 3. Bestätigen. Das Modul wird geladen.
@@ -62,7 +62,7 @@ Den Repo-Ordner nach `/var/lib/symcon/modules/` kopieren, sodass `library.json` 
 
 ```bash
 sudo mkdir -p /var/lib/symcon/modules
-sudo git clone https://github.com/reblade69/StromMonitor.git /var/lib/symcon/modules/StromMonitor
+sudo git clone https://github.com/reblade69/SymconStromMonitor.git /var/lib/symcon/modules/SymconStromMonitor
 sudo systemctl restart symcon
 ```
 
@@ -184,7 +184,7 @@ foreach (IPS_GetVariableList() as $id) {
 
 **Fehler melden**
 
-Bitte als [Issue auf GitHub](https://github.com/reblade69/StromMonitor/issues) melden, am besten mit der Ausgabe des Diagnose-Skripts für das betroffene Gerät. Dort stehen nur Namen, IDs und Profile, keine Zugangsdaten.
+Bitte als [Issue auf GitHub](https://github.com/reblade69/SymconStromMonitor/issues) melden, am besten mit der Ausgabe des Diagnose-Skripts für das betroffene Gerät. Dort stehen nur Namen, IDs und Profile, keine Zugangsdaten.
 
 ## Änderungshistorie
 
