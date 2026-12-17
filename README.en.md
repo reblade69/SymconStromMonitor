@@ -86,6 +86,7 @@ After the first save, the first detection runs automatically. After that, the ti
 | Additional profiles for power | Comma-separated profile names that count as power in W, even if their unit is not recognized. Default: `~Power,~Watt.3680,~Watt.14490` |
 | Additional profiles for meters | Comma-separated profile names that count as meters in kWh. Default: `~Electricity` |
 | Only variables directly below device instances | Ignores variables located in categories or scripts and only considers real actuators. |
+| Smart meter | Optional: power variable of the house meter. If set, the overview additionally shows the smart meter and "Rest unbekannt" (unknown remainder = smart meter minus the sum of consumers) below the total. The smart meter itself is not counted as a consumer. Leave empty to not include it. |
 | Exclusion list | Variables or whole instances that should not be considered. |
 
 ### Display
@@ -115,6 +116,7 @@ The labels in the configuration form are in German.
 | --- | --- | --- | --- |
 | Stromverbrauch Übersicht | String | `~HTMLBox` | HTML tables with all detected consumers (for the classic WebFront) |
 | Gesamtleistung | Float | `~Watt.14490` | Sum of all detected power variables |
+| Rest unbekannt | Float | `~Watt.14490` | Smart meter minus total power (only if a smart meter is selected) |
 | Summe Zählerstände | Float | `~Electricity` | Sum of all detected meters in kWh |
 | Aktive Verbraucher | Integer | none | Number of devices above the standby threshold |
 
@@ -192,6 +194,7 @@ Please open an [issue on GitHub](https://github.com/reblade69/SymconVerbraucherM
 
 | Version | Change |
 | --- | --- |
+| 1.5 | Optional smart meter: shows house consumption and the unassigned remainder, new variable "Rest unbekannt" |
 | 1.4 | Calmer tile: consumption sorting holds for 30 s, fixed column widths, no bold switching, tile version in the footer |
 | 1.3 | Tile now updates single cells instead of the whole table |
 | 1.2 | Tile visualization, cached device list (intervals from 2 s), new command `SPM_Rescan` |
