@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-class StromMonitor extends IPSModule
+class VerbraucherMonitor extends IPSModule
 {
     private const VT_INTEGER = 1;
     private const VT_FLOAT   = 2;
